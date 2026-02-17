@@ -1,59 +1,65 @@
 import { useEffect, useState, useRef } from 'react'
 
 export default function Home() {
-  const [user, setUser] = useState<any>(null)
   const [messages, setMessages] = useState<string[]>([])
+  const [isBroadcasting, setIsBroadcasting] = useState(false)
   const socketRef = useRef<WebSocket | null>(null)
 
   useEffect(() => {
-    // 1. Test HTTP Mock
-    fetch('/api/user')
-      .then(res => res.json())
-      .then(data => setUser(data))
-
-    // 2. Initialize WebSocket Mock
     const ws = new WebSocket('wss://api.example.com/chat')
     socketRef.current = ws
     
     ws.onmessage = (event) => {
-      setMessages(prev => [...prev, `Server: ${event.data}`])
+      setMessages(prev => [...prev, event.data])
     }
 
     return () => ws.close()
   }, [])
 
-  const sendPing = () => {
-    if (socketRef.current?.readyState === WebSocket.OPEN) {
-      setMessages(prev => [...prev, 'You: ping'])
-      socketRef.current.send('ping') // This triggers the MSW handler!
+  const toggleBroadcast = () => {
+    if (isBroadcasting) {
+      socketRef.current?.send('STOP_RANDOM')
+    } else {
+      socketRef.current?.send('START_RANDOM')
     }
+    setIsBroadcasting(!isBroadcasting)
   }
 
   return (
-    <div style={{ maxWidth: '600px', margin: '0 auto' }}>
-      <section style={{ marginBottom: '2rem', padding: '1rem', background: '#f4f4f4' }}>
-        <h3>HTTP Mock Result:</h3>
-        <p>{user ? `Welcome back, ${user.name}!` : 'Fetching user...'}</p>
-      </section>
-
-      <section style={{ padding: '1rem', border: '1px solid #ddd' }}>
-        <h3>WebSocket Mock (Chat):</h3>
-        
-        <div style={{ height: '150px', overflowY: 'auto', background: '#fff', padding: '10px', marginBottom: '10px' }}>
-          {messages.map((msg, i) => (
-            <div key={i} style={{ color: msg.startsWith('You') ? 'blue' : 'green' }}>
-              {msg}
-            </div>
-          ))}
-        </div>
+    <div style={{ padding: '20px' }}>
+      <h2>Socket Controls</h2>
+      
+      <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
+        <button 
+          onClick={() => socketRef.current?.send('ping')}
+          style={{ padding: '8px' }}
+        >
+          Send Ping
+        </button>
 
         <button 
-          onClick={sendPing}
-          style={{ padding: '10px 20px', cursor: 'pointer', background: '#0070f3', color: 'white', border: 'none', borderRadius: '5px' }}
+          onClick={toggleBroadcast}
+          style={{ 
+            padding: '8px', 
+            background: isBroadcasting ? '#ff4d4d' : '#4CAF50',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px'
+          }}
         >
-          Send "ping" to Mock Server
+          {isBroadcasting ? 'Stop Random Messages' : 'Start Random Messages'}
         </button>
-      </section>
+      </div>
+
+      <div style={{ 
+        height: '300px', 
+        border: '1px solid #ccc', 
+        overflowY: 'scroll', 
+        padding: '10px',
+        backgroundColor: '#fafafa' 
+      }}>
+        {messages.map((m, i) => <div key={i} style={{ marginBottom: '5px' }}>{m}</div>)}
+      </div>
     </div>
   )
 }
