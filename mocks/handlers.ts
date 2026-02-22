@@ -1,13 +1,13 @@
 import { http, HttpResponse, ws } from 'msw'
 
-const chat = ws.link('wss://api.example.com/chat')
+const socket = ws.link('wss://api.example.com/chat')
 
 export const handlers = [
   http.get('/api/user', () => {
     return HttpResponse.json({ id: 1, name: 'Alex' })
   }),
 
-  chat.addEventListener('connection', ({ client }) => {
+  socket.addEventListener('connection', ({ client }) => {
     let intervalId: NodeJS.Timeout | null = null
 
     client.addEventListener('message', (event) => {
