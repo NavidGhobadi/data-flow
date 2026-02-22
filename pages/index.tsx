@@ -1,65 +1,38 @@
-import { useEffect, useState, useRef } from 'react'
+import Head from 'next/head';
+import { TickerList } from '../components/TickerList';
+import { AddTickerForm } from '../components/AddTickerForm';
+import { Toaster } from '../components/Toaster';
 
-export default function Home() {
-  const [messages, setMessages] = useState<string[]>([])
-  const [isBroadcasting, setIsBroadcasting] = useState(false)
-  const socketRef = useRef<WebSocket | null>(null)
-
-  useEffect(() => {
-    const ws = new WebSocket('wss://api.example.com/chat')
-    socketRef.current = ws
-    
-    ws.onmessage = (event) => {
-      setMessages(prev => [...prev, event.data])
-    }
-
-    return () => ws.close()
-  }, [])
-
-  const toggleBroadcast = () => {
-    if (isBroadcasting) {
-      socketRef.current?.send('STOP_RANDOM')
-    } else {
-      socketRef.current?.send('START_RANDOM')
-    }
-    setIsBroadcasting(!isBroadcasting)
-  }
-
+export default function Dashboard() {
   return (
-    <div style={{ padding: '20px' }}>
-      <h2>Socket Controls</h2>
-      
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
-        <button 
-          onClick={() => socketRef.current?.send('ping')}
-          style={{ padding: '8px' }}
-        >
-          Send Ping
-        </button>
+    <div className="min-h-screen bg-gray-900 text-white p-8">
+      <Head>
+        <title>Data Flow Solution</title>
+      </Head>
 
-        <button 
-          onClick={toggleBroadcast}
-          style={{ 
-            padding: '8px', 
-            background: isBroadcasting ? '#ff4d4d' : '#4CAF50',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px'
-          }}
-        >
-          {isBroadcasting ? 'Stop Random Messages' : 'Start Random Messages'}
-        </button>
-      </div>
+      <Toaster />
 
-      <div style={{ 
-        height: '300px', 
-        border: '1px solid #ccc', 
-        overflowY: 'scroll', 
-        padding: '10px',
-        backgroundColor: '#fafafa' 
-      }}>
-        {messages.map((m, i) => <div key={i} style={{ marginBottom: '5px' }}>{m}</div>)}
+      <div className="max-w-4xl mx-auto">
+        <header className="mb-10">
+          <h1 className="text-4xl font-black tracking-tight mb-2">
+            <span className="text-blue-500">High Throughput </span>Data Flow Solution
+          </h1>
+        </header>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="md:col-span-2">
+            <AddTickerForm />
+
+            <section className="bg-gray-800 rounded-xl p-6 shadow-2xl border border-gray-700">
+              <div className="flex justify-between text-xs text-gray-500 uppercase px-2 mb-4 font-bold tracking-widest">
+                <span>Asset</span>
+                <span>Live Price</span>
+              </div>
+              <TickerList />
+            </section>
+          </div>
+        </div>
       </div>
     </div>
-  )
+  );
 }

@@ -1,3 +1,4 @@
+import "@/styles/globals.css";
 import type { AppProps } from 'next/app'
 import { MSWProvider } from '../mocks/MSWProvider'
 import { Layout } from '../components/Layout'
